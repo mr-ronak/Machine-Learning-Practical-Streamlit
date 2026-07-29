@@ -3,204 +3,217 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 
-from sklearn.metrics import (
-    mean_absolute_error,
-    mean_squared_error,
-    r2_score
-)
-
-import numpy as np
-
-# ---------------------------------------------------
-# Page Config
-# ---------------------------------------------------
+# -------------------------------------------------------
+# Page Configuration
+# -------------------------------------------------------
 
 st.set_page_config(
-    page_title="Linear Regression",
-    page_icon="📈"
+    page_title="Linear Regression - House Price Prediction",
+    page_icon="📈",
+    layout="wide"
 )
 
-st.title("📈 Linear Regression")
+st.title("📈 Linear Regression with One Variable")
 
-# ---------------------------------------------------
+st.markdown("""
+### House Price Prediction using Linear Regression
+
+This practical predicts the **house price** based on the **area (square feet)** using
+the Linear Regression algorithm.
+""")
+
+# -------------------------------------------------------
 # Load Dataset
-# ---------------------------------------------------
+# -------------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-csv_file = BASE_DIR / "Toyota.csv"
+csv_file = BASE_DIR / "homeprices.csv"
 
 df = pd.read_csv(csv_file)
 
 st.success("Dataset Loaded Successfully!")
 
-st.subheader("Dataset Preview")
+# -------------------------------------------------------
+# Dataset Preview
+# -------------------------------------------------------
 
-st.dataframe(df.head())
+st.subheader("📄 Dataset")
 
-# ---------------------------------------------------
-# Numeric Columns
-# ---------------------------------------------------
+st.dataframe(df)
 
-numeric_columns = df.select_dtypes(include=np.number).columns.tolist()
-
-# ---------------------------------------------------
-# Select Features
-# ---------------------------------------------------
-
-st.sidebar.header("Model Settings")
-
-target = st.sidebar.selectbox(
-    "Select Target Column",
-    numeric_columns
-)
-
-features = st.sidebar.multiselect(
-    "Select Feature Columns",
-    [col for col in numeric_columns if col != target],
-    default=[col for col in numeric_columns if col != target][:2]
-)
-
-if len(features) == 0:
-
-    st.warning("Please select at least one feature column.")
-
-    st.stop()
-
-# ---------------------------------------------------
-# Prepare Data
-# ---------------------------------------------------
-
-X = df[features]
-
-y = df[target]
-
-# ---------------------------------------------------
-# Train Test Split
-# ---------------------------------------------------
-
-test_size = st.sidebar.slider(
-    "Test Size",
-    0.1,
-    0.5,
-    0.2,
-    0.1
-)
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=test_size,
-    random_state=42
-)
-
-# ---------------------------------------------------
-# Train Model
-# ---------------------------------------------------
-
-model = LinearRegression()
-
-model.fit(X_train, y_train)
-
-prediction = model.predict(X_test)
-
-# ---------------------------------------------------
-# Metrics
-# ---------------------------------------------------
-
-st.subheader("Model Performance")
+# -------------------------------------------------------
+# Dataset Information
+# -------------------------------------------------------
 
 col1, col2, col3 = st.columns(3)
 
-col1.metric(
-    "MAE",
-    round(mean_absolute_error(y_test, prediction),2)
-)
+col1.metric("Rows", df.shape[0])
+col2.metric("Columns", df.shape[1])
+col3.metric("Features", "1")
 
-col2.metric(
-    "MSE",
-    round(mean_squared_error(y_test, prediction),2)
-)
-
-col3.metric(
-    "R² Score",
-    round(r2_score(y_test, prediction),4)
-)
-
-# ---------------------------------------------------
-# Actual vs Predicted
-# ---------------------------------------------------
-
-result = pd.DataFrame({
-
-    "Actual": y_test.values,
-    "Predicted": prediction
-
-})
-
-st.subheader("Prediction Result")
-
-st.dataframe(result.head(20))
-
-# ---------------------------------------------------
+# -------------------------------------------------------
 # Scatter Plot
-# ---------------------------------------------------
+# -------------------------------------------------------
 
-st.subheader("Actual vs Predicted")
+st.subheader("📊 Scatter Plot")
 
-fig, ax = plt.subplots(figsize=(7,5))
+fig, ax = plt.subplots(figsize=(8,5))
 
 ax.scatter(
-    y_test,
-    prediction
+    df["area"],
+    df["price"],
+    color="red",
+    marker="*",
+    s=150
 )
 
-ax.set_xlabel("Actual")
-
-ax.set_ylabel("Predicted")
-
-ax.set_title("Actual vs Predicted Values")
+ax.set_xlabel("Area (Square Feet)")
+ax.set_ylabel("House Price")
+ax.set_title("Area vs Price")
 
 st.pyplot(fig)
 
-# ---------------------------------------------------
-# Regression Coefficients
-# ---------------------------------------------------
+# -------------------------------------------------------
+# Prepare Data
+# -------------------------------------------------------
 
-st.subheader("Feature Importance")
+X = df[["area"]]
 
-coef = pd.DataFrame({
+y = df["price"]
 
-    "Feature": features,
+# -------------------------------------------------------
+# Train Model
+# -------------------------------------------------------
 
-    "Coefficient": model.coef_
+model = LinearRegression()
 
-})
+model.fit(X, y)
 
-st.dataframe(coef)
+# -------------------------------------------------------
+# Model Parameters
+# -------------------------------------------------------
 
-# ---------------------------------------------------
+st.subheader("📌 Model Parameters")
+
+c1, c2 = st.columns(2)
+
+c1.metric(
+    "Slope (Coefficient)",
+    round(model.coef_[0],2)
+)
+
+c2.metric(
+    "Intercept",
+    round(model.intercept_,2)
+)
+
+# -------------------------------------------------------
+# Regression Line
+# -------------------------------------------------------
+
+st.subheader("📈 Best Fit Line")
+
+fig2, ax2 = plt.subplots(figsize=(8,5))
+
+ax2.scatter(
+    df.area,
+    df.price,
+    color="red",
+    marker="*",
+    s=150,
+    label="Actual Data"
+)
+
+ax2.plot(
+    df.area,
+    model.predict(X),
+    color="blue",
+    linewidth=2,
+    label="Regression Line"
+)
+
+ax2.set_xlabel("Area")
+ax2.set_ylabel("Price")
+ax2.legend()
+
+st.pyplot(fig2)
+
+# -------------------------------------------------------
 # Manual Prediction
-# ---------------------------------------------------
+# -------------------------------------------------------
 
-st.subheader("Predict New Value")
+st.subheader("🏠 Predict House Price")
 
-user_input = []
+area = st.number_input(
+    "Enter Area (Square Feet)",
+    min_value=500,
+    value=3300,
+    step=100
+)
 
-for feature in features:
+if st.button("Predict Price"):
 
-    value = st.number_input(
-        feature,
-        value=float(df[feature].mean())
+    prediction = model.predict([[area]])
+
+    st.success(
+        f"Predicted House Price = ${prediction[0]:,.2f}"
     )
 
-    user_input.append(value)
+# -------------------------------------------------------
+# Sample Predictions
+# -------------------------------------------------------
 
-if st.button("Predict"):
+st.subheader("🧮 Example Predictions")
 
-    new_prediction = model.predict([user_input])
+col1, col2 = st.columns(2)
 
-    st.success(f"Predicted {target} : {new_prediction[0]:.2f}")
+with col1:
+
+    if st.button("Predict for 3300 sq.ft"):
+
+        result = model.predict([[3300]])
+
+        st.info(f"Price = ${result[0]:,.2f}")
+
+with col2:
+
+    if st.button("Predict for 5000 sq.ft"):
+
+        result = model.predict([[5000]])
+
+        st.info(f"Price = ${result[0]:,.2f}")
+
+# -------------------------------------------------------
+# Formula
+# -------------------------------------------------------
+
+st.subheader("📐 Linear Regression Equation")
+
+st.latex(r"Price = m \times Area + b")
+
+st.write("Where:")
+
+st.write(f"**m (Slope)** = {model.coef_[0]:.4f}")
+
+st.write(f"**b (Intercept)** = {model.intercept_:.4f}")
+
+st.write(f"**Equation:**")
+
+st.code(
+    f"Price = ({model.coef_[0]:.4f}) × Area + ({model.intercept_:.4f})"
+)
+
+# -------------------------------------------------------
+# Conclusion
+# -------------------------------------------------------
+
+st.subheader("✅ Conclusion")
+
+st.write("""
+The Linear Regression model learns the relationship between
+house area and price. Using the equation of the regression line,
+it can predict the selling price of a new house based on its area.
+""")
