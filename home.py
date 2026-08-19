@@ -192,6 +192,7 @@ with col2:
             <li>KNN Classifier & Naive Bayes</li>
             <li>Support Vector Machine (SVM)</li>
             <li>Model Comparison Dashboard</li>
+            <li>🚢 Titanic ML Assignment</li>
         </ul>
     </div>
     """, unsafe_allow_html=True)
@@ -251,8 +252,8 @@ st.markdown("<h2 class='gradient-title' style='font-size: 1.8rem;'>📊 Project 
 
 m1, m2, m3, m4 = st.columns(4)
 
-m1.metric("Total Pages", "15")
-m2.metric("ML Algorithms", "8 Models")
+m1.metric("Total Pages", "16")
+m2.metric("ML Algorithms", "14 Models")
 m3.metric("Primary Dataset", "Toyota.csv")
 m4.metric("Status", "Completed ✅")
 
@@ -278,7 +279,8 @@ pages = [
     "👥 KNN Classifier",
     "🧠 Naive Bayes",
     "🎯 SVM",
-    "🏆 Model Comparison"
+    "🏆 Model Comparison",
+    "🚢 Titanic ML Assignment"
 ]
 
 selected_page = st.sidebar.radio("", pages, label_visibility="collapsed")
